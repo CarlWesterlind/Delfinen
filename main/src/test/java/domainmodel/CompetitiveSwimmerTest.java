@@ -31,6 +31,185 @@ class CompetitiveSwimmerTest {
         assertDoesNotThrow(()-> new CompetitiveSwimmer(3, "Pelle", LocalDate.of(2002,3,12), MemberStatus.AKTIVE, disciplines));
     }
 
+    @Test
+    void noTrainingResultReturnsNull() {
+        ArrayList<Discipline> disciplines = new ArrayList<>();
+        disciplines.add(Discipline.FREESTYLE);
+
+        CompetitiveSwimmer swimmer = new CompetitiveSwimmer(
+                4, "Anna", LocalDate.of(2003, 5, 12),
+                MemberStatus.AKTIVE, disciplines);
+
+        TrainingResult result =
+                swimmer.getBestTrainingResults(Discipline.FREESTYLE);
+
+        assertNull(result);
+    }
+
+    @Test
+    void registerFirstTrainingTime() {
+        ArrayList<Discipline> disciplines = new ArrayList<>();
+        disciplines.add(Discipline.FREESTYLE);
+
+        CompetitiveSwimmer swimmer = new CompetitiveSwimmer(
+                4, "Anna", LocalDate.of(2003, 5, 12),
+                MemberStatus.AKTIVE, disciplines);
+
+        LocalDate date = LocalDate.of(2026, 11, 25);
+        int time = 6532;
+
+        boolean registered = swimmer.registerTrainingTime(
+                Discipline.FREESTYLE, time, date);
+
+        TrainingResult result =
+                swimmer.getBestTrainingResults(Discipline.FREESTYLE);
+
+        assertTrue(registered);
+        assertNotNull(result);
+        assertEquals(Discipline.FREESTYLE, result.getDiscipline());
+        assertEquals(time, result.getTime());
+        assertEquals(date, result.getDate());
+    }
+
+    @Test
+    void betterTrainingTimeReplacesOldTime() {
+        ArrayList<Discipline> disciplines = new ArrayList<>();
+        disciplines.add(Discipline.FREESTYLE);
+
+        CompetitiveSwimmer swimmer = new CompetitiveSwimmer(
+                4, "Anna", LocalDate.of(2003, 5, 12),
+                MemberStatus.AKTIVE, disciplines);
+
+        LocalDate oldDate = LocalDate.of(2026, 11, 20);
+        LocalDate newDate = LocalDate.of(2026, 11, 25);
+
+        swimmer.registerTrainingTime(
+                Discipline.FREESTYLE, 6532, oldDate);
+
+        boolean registered = swimmer.registerTrainingTime(
+                Discipline.FREESTYLE, 6250, newDate);
+
+        TrainingResult result =
+                swimmer.getBestTrainingResults(Discipline.FREESTYLE);
+
+        assertTrue(registered);
+        assertNotNull(result);
+        assertEquals(6250, result.getTime());
+        assertEquals(newDate, result.getDate());
+    }
+
+    @Test
+    void slowerTrainingTimeKeepsOldTime() {
+        ArrayList<Discipline> disciplines = new ArrayList<>();
+        disciplines.add(Discipline.FREESTYLE);
+
+        CompetitiveSwimmer swimmer = new CompetitiveSwimmer(
+                4, "Anna", LocalDate.of(2003, 5, 12),
+                MemberStatus.AKTIVE, disciplines);
+
+        LocalDate oldDate = LocalDate.of(2026, 11, 20);
+        LocalDate newDate = LocalDate.of(2026, 11, 25);
+
+        swimmer.registerTrainingTime(
+                Discipline.FREESTYLE, 6532, oldDate);
+
+        boolean registered = swimmer.registerTrainingTime(
+                Discipline.FREESTYLE, 6810, newDate);
+
+        TrainingResult result =
+                swimmer.getBestTrainingResults(Discipline.FREESTYLE);
+
+        assertFalse(registered);
+        assertNotNull(result);
+        assertEquals(6532, result.getTime());
+        assertEquals(oldDate, result.getDate());
+    }
+
+    @Test
+    void equalTrainingTimeKeepsOldTime() {
+        ArrayList<Discipline> disciplines = new ArrayList<>();
+        disciplines.add(Discipline.FREESTYLE);
+
+        CompetitiveSwimmer swimmer = new CompetitiveSwimmer(
+                4, "Anna", LocalDate.of(2003, 5, 12),
+                MemberStatus.AKTIVE, disciplines);
+
+        LocalDate oldDate = LocalDate.of(2026, 11, 20);
+        LocalDate newDate = LocalDate.of(2026, 11, 25);
+
+        swimmer.registerTrainingTime(
+                Discipline.FREESTYLE, 6532, oldDate);
+
+        boolean registered = swimmer.registerTrainingTime(
+                Discipline.FREESTYLE, 6532, newDate);
+
+        TrainingResult result =
+                swimmer.getBestTrainingResults(Discipline.FREESTYLE);
+
+        assertFalse(registered);
+        assertNotNull(result);
+        assertEquals(6532, result.getTime());
+        assertEquals(oldDate, result.getDate());
+    }
+
+    @Test
+    void inactiveDisciplineThrowsException() {
+        ArrayList<Discipline> disciplines = new ArrayList<>();
+        disciplines.add(Discipline.FREESTYLE);
+
+        CompetitiveSwimmer swimmer = new CompetitiveSwimmer(
+                4, "Anna", LocalDate.of(2003, 5, 12),
+                MemberStatus.AKTIVE, disciplines);
+
+        LocalDate date = LocalDate.of(2026, 11, 25);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> swimmer.registerTrainingTime(
+                        Discipline.BUTTERFLY, 6532, date));
+
+        assertNull(swimmer.getBestTrainingResults(Discipline.BUTTERFLY));
+    }
+
+    // Testen er ikke et selvstændigt acceptkriterium i US10,
+    // men sikrer, at træningsresultater håndteres separat for hver disciplin.
+    // En forbedring i én disciplin må ikke påvirke resultatet i en anden.
+    @Test
+    void trainingResultsAreStoredSeparately() {
+        ArrayList<Discipline> disciplines = new ArrayList<>();
+        disciplines.add(Discipline.FREESTYLE);
+        disciplines.add(Discipline.BUTTERFLY);
+
+        CompetitiveSwimmer swimmer = new CompetitiveSwimmer(
+                4, "Anna", LocalDate.of(2003, 5, 12),
+                MemberStatus.AKTIVE, disciplines);
+
+        LocalDate oldDate = LocalDate.of(2026, 11, 20);
+        LocalDate newDate = LocalDate.of(2026, 11, 25);
+
+        swimmer.registerTrainingTime(
+                Discipline.FREESTYLE, 6532, oldDate);
+
+        swimmer.registerTrainingTime(
+                Discipline.BUTTERFLY, 7230, oldDate);
+
+        swimmer.registerTrainingTime(
+                Discipline.FREESTYLE, 6250, newDate);
+
+        TrainingResult freestyleResult =
+                swimmer.getBestTrainingResults(Discipline.FREESTYLE);
+
+        TrainingResult butterflyResult =
+                swimmer.getBestTrainingResults(Discipline.BUTTERFLY);
+
+        assertNotNull(freestyleResult);
+        assertNotNull(butterflyResult);
+
+        assertEquals(6250, freestyleResult.getTime());
+        assertEquals(newDate, freestyleResult.getDate());
+
+        assertEquals(7230, butterflyResult.getTime());
+        assertEquals(oldDate, butterflyResult.getDate());
+    }
 
 
 }

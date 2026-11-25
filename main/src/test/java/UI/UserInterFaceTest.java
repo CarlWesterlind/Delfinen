@@ -1,7 +1,7 @@
 package UI;
 
 import org.junit.jupiter.api.Test;
-
+import domainmodel.CEO;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -190,6 +190,217 @@ public class UserInterFaceTest {
         ));
     }
 
+    @Test
+    void firstTrainingTimeDisplaysNewBest() {
+        int swimmerId = new CEO().findNextId();
+
+        String birthDate = LocalDate.now().minusYears(15)
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        String input = String.join("\n",
+                "1",
+                "3",
+                "Anna",
+                birthDate,
+                "2",
+                "0",
+                "0",
+                "3",
+                "4",
+                String.valueOf(swimmerId),
+                "2",
+                "1:05.32",
+                "25-11-2026",
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains(
+                "New best time for Anna: 1:05.32"));
+    }
+
+    @Test
+    void betterTrainingTimeDisplaysNewBest() {
+        int swimmerId = new CEO().findNextId();
+
+        String birthDate = LocalDate.now().minusYears(15)
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        String input = String.join("\n",
+                "1",
+                "3",
+                "Anna",
+                birthDate,
+                "2",
+                "0",
+                "0",
+                "3",
+                "4",
+                String.valueOf(swimmerId),
+                "2",
+                "1:05.32",
+                "20-11-2026",
+                "4",
+                String.valueOf(swimmerId),
+                "2",
+                "1:02.50",
+                "25-11-2026",
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains(
+                "New best time for Anna: 1:05.32"));
+
+        assertTrue(result.contains(
+                "New best time for Anna: 1:02.50"));
+    }
+
+    @Test
+    void slowerTrainingTimeDisplaysOldBest() {
+        int swimmerId = new CEO().findNextId();
+
+        String birthDate = LocalDate.now().minusYears(15)
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        String input = String.join("\n",
+                "1",
+                "3",
+                "Anna",
+                birthDate,
+                "2",
+                "0",
+                "0",
+                "3",
+                "4",
+                String.valueOf(swimmerId),
+                "2",
+                "1:05.32",
+                "20-11-2026",
+                "4",
+                String.valueOf(swimmerId),
+                "2",
+                "1:08.10",
+                "25-11-2026",
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains(
+                "New best time for Anna: 1:05.32"));
+
+        assertTrue(result.contains(
+                "Not better than the current best time 1:05.32 " +
+                        "(2026-11-20). The old time is kept."));
+
+        assertFalse(result.contains(
+                "New best time for Anna: 1:08.10"));
+    }
+
+    @Test
+    void inactiveDisciplineDisplaysError() {
+        int swimmerId = new CEO().findNextId();
+
+        String birthDate = LocalDate.now().minusYears(15)
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        String input = String.join("\n",
+                "1",
+                "3",
+                "Anna",
+                birthDate,
+                "2",
+                "0",
+                "0",
+                "3",
+                "4",
+                String.valueOf(swimmerId),
+                "1",
+                "1:05.32",
+                "25-11-2026",
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains(
+                "Anna is not active in BUTTERFLY"));
+
+        assertFalse(result.contains(
+                "New best time for Anna:"));
+    }
+
+    // Supplerende test til US10, som sikrer, at et ukendt
+    // medlems-ID håndteres korrekt i brugergrænsefladen.
+
+    @Test
+    void unknownSwimmerIdDisplaysError() {
+        int unknownId = new CEO().findNextId();
+
+        String input = String.join("\n",
+                "3",
+                "4",
+                String.valueOf(unknownId),
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains(
+                "No competitive swimmer with ID " + unknownId));
+
+        assertFalse(result.contains(
+                "New best time for"));
+    }
+
+    // Supplerende test til US10, som sikrer, at træneren
+// kan indtaste en ny tid efter en ugyldig indtastning.
+
+    @Test
+    void invalidTimeAllowsRetry() {
+        int swimmerId = new CEO().findNextId();
+
+        String birthDate = LocalDate.now().minusYears(15)
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        String input = String.join("\n",
+                "1",
+                "3",
+                "Anna",
+                birthDate,
+                "2",
+                "0",
+                "0",
+                "3",
+                "4",
+                String.valueOf(swimmerId),
+                "2",
+                "1:60.32",
+                "1:05.32",
+                "25-11-2026",
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains("Invalid Time"));
+
+        assertTrue(result.contains(
+                "New best time for Anna: 1:05.32"));
+
+        assertFalse(result.contains(
+                "New best time for Anna: 1:60.32"));
+    }
+
     private String runProgram(String input) {
         InputStream originalIn = System.in;
         PrintStream originalOut = System.out;
@@ -210,4 +421,5 @@ public class UserInterFaceTest {
             System.setOut(originalOut);
         }
     }
+
 }
