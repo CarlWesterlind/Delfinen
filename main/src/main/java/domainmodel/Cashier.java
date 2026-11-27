@@ -57,4 +57,35 @@ public class Cashier {
             }
         }
     }
+
+    public ArrayList<Contingent> getUnpaidContingents() {
+        ArrayList<Contingent> unpaidContingents = new ArrayList<>();
+
+        for (Contingent fee : contingents) {
+            if (!fee.isPaid()) {
+                unpaidContingents.add(fee);
+            }
+        }
+
+        return unpaidContingents;
+    }
+
+    public boolean hasContingent(int memberId) {
+        for (Contingent fee : contingents) {
+            if (fee.getMember().getId() == memberId) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public void initializeContingents(ArrayList<Member> members) {
+        for (Member member : members) {
+            if (!hasContingent(member.getId())) {
+                addContingent(member);
+            }
+        }
+    }
+
 }

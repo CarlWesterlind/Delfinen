@@ -14,6 +14,7 @@ public class UserInterFace {
     Scanner scanner = new Scanner(System.in);
     private CEO ceo = new CEO();
     private Trainer trainer = new Trainer();
+    private Cashier cashier = new Cashier();
 
     public void startProgram() {
         boolean isRunning = true;
@@ -106,6 +107,7 @@ public class UserInterFace {
     }
 
     private void Cashier(){
+        cashier.initializeContingents(ceo.getMembers());
         boolean isRunning = true;
         while (isRunning){
         System.out.println("""
@@ -119,7 +121,7 @@ public class UserInterFace {
         switch (choice) {
          //   case 1 ->
          //   case 2 ->
-         //   case 3 ->
+            case 3 -> showUnpaidMembers();
             case 0 -> isRunning = false;
             default -> System.out.println("Unknown choice" + choice);
         }
@@ -437,6 +439,28 @@ public class UserInterFace {
             }
             System.out.println("The meet must have a name");
         }
+     }
+     private void showUnpaidMembers() {
+        ArrayList<Contingent> unpaidContingents = cashier.getUnpaidContingents();
+
+        if (unpaidContingents.isEmpty()) {
+            System.out.println("All members have paid.\n");
+            return;
+        }
+
+         System.out.println("Members with missing payment:");
+
+        for (Contingent fee : unpaidContingents) {
+            Member member = fee.getMember();
+
+            System.out.println(
+                    "ID: " + member.getId() +
+                            " | Name: " + member.getName() +
+                            " | Amount owed: " + fee.getAmount() + " kr."
+            );
+        }
+
+         System.out.println();
      }
 
      private int readPlacement(){
