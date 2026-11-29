@@ -72,6 +72,27 @@ public class UserInterFace {
             }
         }
     }
+    private void addMemeber(){
+        System.out.print("Name: ");
+        String name=scanner.nextLine().trim();
+        LocalDate birthDate=readDate("Birthdate (dd-MM-yyyy): ");
+
+        Member member=ceo.addMember(name,birthDate);
+
+        System.out.println(member.getName() + " has been added as a member.");
+
+    }
+    private void getMemebers(){
+        if(ceo.getMembers().isEmpty()){
+            System.out.println("No Memebers\n");
+            return;
+        }
+        System.out.println("Members:");
+        for (Member member: ceo.getMembers()){
+
+            System.out.println(member);
+        }
+    }
     private MemberStatus readStatus(){
         while (true){
             System.out.println("""
@@ -196,16 +217,7 @@ public class UserInterFace {
         }
     }
 
-     private void addMemeber(){
-        System.out.print("Name: ");
-        String name=scanner.nextLine().trim();
-         LocalDate birthDate=readDate("Birthdate (dd-MM-yyyy): ");
 
-         Member member=ceo.addMember(name,birthDate);
-
-         System.out.println(member.getName() + " has been added as a member.");
-
-     }
      private void addCompetitiveSwimmer(){
          System.out.print("Name: ");
          String name = scanner.nextLine().trim();
@@ -232,17 +244,7 @@ public class UserInterFace {
          }
      }
 
-     private void getMemebers(){
-        if(ceo.getMembers().isEmpty()){
-            System.out.println("No Memebers\n");
-            return;
-        }
-        System.out.println("Members:");
-        for (Member member: ceo.getMembers()){
 
-            System.out.println(member);
-        }
-     }
      private ArrayList<Discipline> readDiscipline (){
         ArrayList<Discipline> disciplines = new ArrayList<>();
         boolean isRunning = true;
