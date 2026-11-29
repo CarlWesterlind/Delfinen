@@ -1,6 +1,6 @@
 # Delfinen
 
-## Grupp 2 Multikulti
+## Gruppe 2 Multikulti
 | Fornavn | GitHub         |
 |---------|----------------|
 | Salem   | salo2004002    |

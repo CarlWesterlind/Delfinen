@@ -1,13 +1,8 @@
 package UI;
 
-import domainmodel.CEO;
-import domainmodel.CompetitiveSwimmer;
+import domainmodel.*;
 import domainmodel.Enum.Discipline;
 import domainmodel.Enum.MemberStatus;
-import domainmodel.Member;
-import domainmodel.Trainer;
-import domainmodel.SwimTimeFormat;
-import domainmodel.TrainingResult;
 
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -141,6 +136,7 @@ public class UserInterFace {
                     3. Top 5 under every category
                     4. Register Training time
                     5. Register Competition time
+                    6. Show Swimmer results
                     0. Back to main menu
                     """);
 
@@ -151,6 +147,7 @@ public class UserInterFace {
                 //    case 3 -> ;
                 case 4 -> registerTrainingTime();
                 case 5 -> registerCompetitionTime();
+                case 6 -> showSwimmerResults();
                 case 0 -> isRunning = false;
                 default -> System.out.println("Unknown choice" + choice);
             }
@@ -307,7 +304,7 @@ public class UserInterFace {
          try {
              TrainingResult oldBest = swimmer.getBestTrainingResults(discipline);
              boolean isNewBest = swimmer.registerTrainingTime(discipline, time, date);
-
+             ceo.saveMembers();
              if (isNewBest) {
                  System.out.println("New best time for " + swimmer.getName() + ": " + SwimTimeFormat.format(time) + "\n");
              } else {
@@ -421,6 +418,7 @@ public class UserInterFace {
 
              try {
                  swimmer.addCompetitionResult(meetName, date, discipline, placement, time);
+                 ceo.saveMembers();
                  System.out.println("Result registered for " + swimmer.getName() + ": " + meetName
                          + " | " + discipline + " | Place " + placement
                          + " | " + SwimTimeFormat.format(time) + "\n");
@@ -451,5 +449,40 @@ public class UserInterFace {
             System.out.println("The placement must be at least 1 or higher");
         }
      }
+    private void showSwimmerResults() {
+        CompetitiveSwimmer swimmer = chooseCompetitiveSwimmer();
+        if (swimmer == null) {
+            return;
+        }
+        DateTimeFormatter f = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
+        System.out.println("\nResults for " + swimmer.getName() + " (ID " + swimmer.getId() + ")");
+
+        System.out.println("\nBest training times:");
+        for (Discipline discipline : swimmer.getDisciplines()) {
+            TrainingResult best = swimmer.getBestTrainingResults(discipline);
+            if (best == null) {
+                System.out.println("  " + discipline + ": no training time registered");
+            } else {
+                System.out.println("  " + discipline + ": " + SwimTimeFormat.format(best.getTime())
+                        + " (" + best.getDate().format(f) + ")");
+
+            }
+        }
+
+        System.out.println("\nCompetition results:");
+        ArrayList<CompetitionResult> results = swimmer.getCompetitionResults();
+        if (results.isEmpty()) {
+            System.out.println("  No competition results registered");
+        }
+        for (CompetitionResult result : results) {
+            System.out.println("  " + result.getMeetName() + " | " + result.getDate().format(f)
+                    + " | " + result.getDiscipline() + " | Place " + result.getPlacement()
+                    + " | " + SwimTimeFormat.format(result.getTime()));
+        }
+        System.out.println();
+    }
 }
+
+
+
