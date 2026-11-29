@@ -51,7 +51,7 @@ public class SwimTimeFormat {
             throw new IllegalArgumentException("Invalid Time" + input);
         }
 
-        int total = minutes * 6000 + seconds + 100 + hundredths;
+        int total = minutes * 6000 + seconds * 100 + hundredths;
         if(total <= 0){
             throw new IllegalArgumentException("Invalid Time");
         }

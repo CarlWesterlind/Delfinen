@@ -81,5 +81,8 @@ public class CEO {
         member.setStatus(status);
         fileHandler.Savememebers(members);
     }
+    public  void saveMembers(){
+        fileHandler.Savememebers(members);
+    }
 }
 
