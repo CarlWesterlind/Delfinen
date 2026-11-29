@@ -19,6 +19,9 @@ public class CompetitiveSwimmer extends Member {
         this.disciplines = new ArrayList<>(disciplines);
 
     }
+     public ArrayList<TrainingResult>getAllBestTrainingResult(){
+        return new ArrayList<>(bestTrainingResults);
+     }
 
     public TrainingResult getBestTrainingResults(Discipline discipline){
         for(TrainingResult result : bestTrainingResults){
