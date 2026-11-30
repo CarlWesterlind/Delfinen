@@ -506,6 +506,57 @@ public class UserInterFace {
         }
         System.out.println();
     }
+
+    public void showContingents() {
+
+        for (Contingent fee : cashier.getContingents()) {
+
+            Member member = fee.getMember();
+
+            System.out.println(
+                    "ID: " + member.getId() +
+                            " | Name: " + member.getName() +
+                            " | Annual fee: " + fee.getAmount() + " kr."
+            );
+        }
+    }
+    public void showPaymentDates() {
+
+        for (Contingent fee : cashier.getContingents()) {
+
+            Member member = fee.getMember();
+
+            if (fee.isPaid()) {
+                System.out.println(
+                        member.getName() +
+                                " | Paid on: " + fee.getPaymentDate()
+                );
+            } else {
+                System.out.println(
+                        member.getName() + " | Not paid"
+                );
+            }
+        }
+    }
+    public void showTotalContingents() {
+
+        System.out.println(
+                "Expected annual income: " +
+                        cashier.calculateTotalContingents() + " kr."
+        );
+    }
+
+    public void addContingent(Member member) {
+
+        try {
+            cashier.addContingent(member);
+
+            System.out.println("Contingent added successfully");
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
 }
 
 
