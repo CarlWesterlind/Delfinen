@@ -1,10 +1,12 @@
 package domainmodel;
 
+import domainmodel.Enum.Discipline;
 import domainmodel.Enum.MemberStatus;
 import jdk.jshell.Snippet;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 
 public class Trainer {
 
@@ -30,6 +32,17 @@ public class Trainer {
         }
 
         return seniorMembers;
+    }
+    public ArrayList<CompetitiveSwimmer> getTop5(ArrayList<CompetitiveSwimmer> team, Discipline discipline){
+        ArrayList<CompetitiveSwimmer> top5 = new ArrayList<>();
+        for(CompetitiveSwimmer swimmer : team){
+            if(swimmer.getBestTrainingResults(discipline) !=null){
+                top5.add(swimmer);
+
+            }
+        }
+        top5.sort(Comparator.comparingInt(s -> s.getBestTrainingResults(discipline).getTime()));
+        return new ArrayList<>(top5.subList(0, Math.min(5, top5.size())));
     }
 
     public CompetitiveSwimmer findCompetetiveSwimmer(ArrayList<Member> members, int id){
