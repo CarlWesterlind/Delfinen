@@ -1,5 +1,8 @@
 package domainmodel;
 
+import domainmodel.Enum.MemberStatus;
+import jdk.jshell.Snippet;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 
@@ -17,7 +20,7 @@ public class Trainer {
         return juniorMembers;
     }
 
-    public ArrayList<CompetitiveSwimmer> getSeniorMembers(ArrayList<Member> members, LocalDate today) {
+    public ArrayList<CompetitiveSwimmer> getSeniorMembers(ArrayList<Member> members, LocalDate today ) {
         ArrayList<CompetitiveSwimmer> seniorMembers = new ArrayList<>();
 
         for (Member member : members) {

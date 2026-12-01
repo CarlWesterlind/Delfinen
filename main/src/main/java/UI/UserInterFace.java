@@ -3,6 +3,7 @@ package UI;
 import domainmodel.*;
 import domainmodel.Enum.Discipline;
 import domainmodel.Enum.MemberStatus;
+import jdk.jshell.Snippet;
 
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -165,7 +166,7 @@ public class UserInterFace {
 
     private void showSeniorMembers() {
         System.out.println("Senior Team: ");
-        showTeam(trainer.getSeniorMembers(ceo.getMembers(), LocalDate.now()));
+        showTeam(trainer.getSeniorMembers(ceo.getMembers(), LocalDate.now()) );
         }
 
         private void showTeam(ArrayList<CompetitiveSwimmer> team){
@@ -174,7 +175,7 @@ public class UserInterFace {
             return;
         }
         for(CompetitiveSwimmer swimmer : team){
-            System.out.println(swimmer.getName() + " --- Disciplines: " + formatDisciplines(swimmer.getDisciplines()));
+            System.out.println(swimmer.getName() + " | Disciplines: " + formatDisciplines(swimmer.getDisciplines()) + " | Status:" + swimmer.getMemberStatus());
         }
             System.out.println();
     }
@@ -344,7 +345,8 @@ public class UserInterFace {
 
          private int readTime(){
         while (true){
-            System.out.println("Time (minutes:seconds.hundredths, e.g. 1:05.32: ");
+            System.out.println("Add Time in  (minutes:seconds.hundredths, e.g. 1:05.32: ");
+            System.out.print("Add Time : ");
             String input = scanner.nextLine().trim();
             try {
                 return SwimTimeFormat.parse(input);
