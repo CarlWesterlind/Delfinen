@@ -3,7 +3,6 @@ package UI;
 import domainmodel.*;
 import domainmodel.Enum.Discipline;
 import domainmodel.Enum.MemberStatus;
-import jdk.jshell.Snippet;
 
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -147,7 +146,7 @@ public class UserInterFace {
             switch (choice) {
                 case 1 -> showJuniorMembers();
                 case 2 -> showSeniorMembers();
-                //    case 3 -> ;
+                case 3 -> showTop5();
                 case 4 -> registerTrainingTime();
                 case 5 -> registerCompetitionTime();
                 case 6 -> showSwimmerResults();
@@ -559,6 +558,34 @@ public class UserInterFace {
             System.out.println("Error: " + e.getMessage());
         }
     }
+    private void showTop5(){
+        Discipline discipline = readOneDiscipline();
+
+        System.out.println("Top 5 junior competitive swimmer:");
+        ArrayList<CompetitiveSwimmer> juniors = trainer.getJuniorMembers(ceo.getMembers(), LocalDate.now());
+        ArrayList<CompetitiveSwimmer> topJuniors = trainer.getTop5(juniors, discipline);
+        printTop5(topJuniors,discipline);
+
+        System.out.println("Top 5 senior competitive swimmers: ");
+        ArrayList<CompetitiveSwimmer> senior = trainer.getSeniorMembers(ceo.getMembers(), LocalDate.now());
+        ArrayList<CompetitiveSwimmer> topSenior = trainer.getTop5(senior, discipline);
+        printTop5(topSenior,discipline);
+    }
+    private void printTop5(ArrayList<CompetitiveSwimmer> top, Discipline discipline){
+        if(top.isEmpty()){
+            System.out.println("No times registered. \n");
+            return;
+        }
+        int place = 1;
+        for(CompetitiveSwimmer swimmer : top){
+            TrainingResult best = swimmer.getBestTrainingResults(discipline);
+            System.out.println(place + ". " + swimmer.getName() + " | " + SwimTimeFormat.format(best.getTime()) + " | " + best.getDate());
+            place++;
+        }
+        System.out.println();
+    }
+
+
 }
 
 
