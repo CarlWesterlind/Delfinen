@@ -43,6 +43,12 @@ public class Contingent {
         this.amount = calculateFee();
     }
 
+    public Contingent(Member member, double amount, LocalDate paymentDate) {
+        this(member);
+        this.amount = amount;
+        this.paymentDate = paymentDate;
+    }
+
     private double calculateFee() {
 
         int age = Period.between(
