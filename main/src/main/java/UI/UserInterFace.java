@@ -77,12 +77,14 @@ public class UserInterFace {
 
         String name = scanner.nextLine().trim();
         LocalDate birthDate = readDate("Birthdate (dd-MM-yyyy): ");
+        try{
+            Member member = ceo.addMember(name, birthDate);
+            cashier.initializeContingents(ceo.getMembers());
+            System.out.println(member.getName() + " has been added as a member.");
+        } catch (IllegalArgumentException e){
+            System.out.println(e.getMessage());
+        }
 
-        Member member = ceo.addMember(name, birthDate);
-
-        cashier.initializeContingents(ceo.getMembers());
-
-        System.out.println(member.getName() + " has been added as a member.");
     }
 
     private void getMemebers() {
