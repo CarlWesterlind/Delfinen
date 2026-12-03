@@ -2,7 +2,6 @@ package domainmodel;
 
 import domainmodel.Enum.Discipline;
 import domainmodel.Enum.MemberStatus;
-import jdk.jshell.Snippet;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
