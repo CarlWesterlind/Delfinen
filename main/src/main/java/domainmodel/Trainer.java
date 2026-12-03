@@ -21,7 +21,7 @@ public class Trainer {
         return juniorMembers;
     }
 
-    public ArrayList<CompetitiveSwimmer> getSeniorMembers(ArrayList<Member> members, LocalDate today ) {
+    public ArrayList<CompetitiveSwimmer> getSeniorMembers(ArrayList<Member> members, LocalDate today) {
         ArrayList<CompetitiveSwimmer> seniorMembers = new ArrayList<>();
 
         for (Member member : members) {
@@ -32,10 +32,11 @@ public class Trainer {
 
         return seniorMembers;
     }
-    public ArrayList<CompetitiveSwimmer> getTop5(ArrayList<CompetitiveSwimmer> team, Discipline discipline){
+
+    public ArrayList<CompetitiveSwimmer> getTop5(ArrayList<CompetitiveSwimmer> team, Discipline discipline) {
         ArrayList<CompetitiveSwimmer> top5 = new ArrayList<>();
-        for(CompetitiveSwimmer swimmer : team){
-            if(swimmer.getBestTrainingResults(discipline) !=null){
+        for (CompetitiveSwimmer swimmer : team) {
+            if (swimmer.getBestTrainingResults(discipline) != null) {
                 top5.add(swimmer);
 
             }
@@ -44,9 +45,9 @@ public class Trainer {
         return new ArrayList<>(top5.subList(0, Math.min(5, top5.size())));
     }
 
-    public CompetitiveSwimmer findCompetetiveSwimmer(ArrayList<Member> members, int id){
-        for(Member member : members){
-            if(member instanceof CompetitiveSwimmer swimmer && swimmer.getId() == id){
+    public CompetitiveSwimmer findCompetetiveSwimmer(ArrayList<Member> members, int id) {
+        for (Member member : members) {
+            if (member instanceof CompetitiveSwimmer swimmer && swimmer.getId() == id) {
                 return swimmer;
             }
         }

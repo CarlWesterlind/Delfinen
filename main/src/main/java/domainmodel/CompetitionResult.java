@@ -1,5 +1,7 @@
 package domainmodel;
+
 import domainmodel.Enum.Discipline;
+
 import java.time.LocalDate;
 
 public class CompetitionResult {
@@ -11,8 +13,7 @@ public class CompetitionResult {
     private final int time;
 
 
-
-    public CompetitionResult(String meetName, LocalDate date, Discipline discipline, int placement, int time){
+    public CompetitionResult(String meetName, LocalDate date, Discipline discipline, int placement, int time) {
         this.meetName = meetName;
         this.date = date;
         this.discipline = discipline;

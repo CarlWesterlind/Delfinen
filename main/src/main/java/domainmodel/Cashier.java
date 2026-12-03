@@ -1,6 +1,7 @@
 package domainmodel;
 
 import datasource.FileHandler;
+
 import java.util.ArrayList;
 
 public class Cashier {
