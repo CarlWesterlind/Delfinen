@@ -33,4 +33,18 @@ public class MemberTest {
 
         assertFalse(member.isJunior(today));
     }
+    @Test
+    void blankNameWhitSpace(){
+        assertThrows(IllegalArgumentException.class, () -> new Member(1, "  ", LocalDate.of(2020,1,1), MemberStatus.AKTIVE));
+
+    }
+    @Test
+    void blankNameWhitNoSpace(){
+        assertThrows(IllegalArgumentException.class, ()-> new Member(1, "", LocalDate.of(2020,1,1), MemberStatus.AKTIVE));
+    }
+
+    @Test
+    void blankNameNull(){
+        assertThrows(IllegalArgumentException.class, ()-> new Member(1,null, LocalDate.of(2020,1,1), MemberStatus.AKTIVE ));
+    }
 }

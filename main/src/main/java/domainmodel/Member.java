@@ -5,7 +5,6 @@ import domainmodel.Enum.MemberStatus;
 import domainmodel.Enum.AgeCategory;
 
 import java.time.LocalDate;
-import java.util.Date;
 import java.time.Period;
 
 public class Member {
@@ -16,6 +15,9 @@ public class Member {
 
 
     public Member(int id, String name, LocalDate birthdate, MemberStatus memberstatus) {
+        if(name == null || name.isBlank()){
+            throw new IllegalArgumentException("A member must have a name ");
+        }
         Id = id;
         Name = name;
         birthDate = birthdate;

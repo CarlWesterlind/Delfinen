@@ -572,6 +572,7 @@ public class UserInterFace {
             return swimmer;
 
         } catch (NumberFormatException e) {
+            System.out.println(e.getMessage());
 
         }
 
