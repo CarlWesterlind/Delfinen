@@ -24,6 +24,11 @@ public class Member {
 
     }
 
+    public static boolean isValidName(String name) {
+        return name != null &&
+                name.trim().matches("\\p{L}+(?:[ '-]\\p{L}+)*");
+    }
+
     public int getId() {
         return Id;
     }
