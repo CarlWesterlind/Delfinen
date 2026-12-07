@@ -1,0 +1,13 @@
+memberId;amount;paymentDate;name
+1;1000.0;2026-12-07;Anna
+2;1000.0;2026-12-07;Peter
+3;1000.0;;Anna
+4;1000.0;;Anna
+5;1600.0;2026-12-07;Mikkel
+6;1000.0;;Peter
+7;1000.0;;Anna
+8;1000.0;;Peter
+9;1000.0;;Anna
+10;1000.0;2026-12-07;Anna
+11;1600.0;;Mikkel
+12;1000.0;;Peter
