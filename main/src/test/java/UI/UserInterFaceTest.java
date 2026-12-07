@@ -1,7 +1,11 @@
 package UI;
 
+import datasource.FileHandler;
+import domainmodel.Cashier;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.Test;
 import domainmodel.CEO;
+import java.nio.file.Path;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -12,6 +16,9 @@ import java.time.format.DateTimeFormatter;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class UserInterFaceTest {
+
+    @TempDir
+    Path tempDir;
 
     @Test
     void juniorSwimmerIsDisplayedWithDisciplines() {
@@ -40,7 +47,7 @@ public class UserInterFaceTest {
         // Assert
         assertTrue(result.contains("Junior Team:"));
         assertTrue(result.contains(
-                "Anna --- Disciplines: butterfly, freestyle"
+                "Anna | Disciplines: butterfly, freestyle | Status: AKTIVE"
         ));
     }
 
@@ -90,7 +97,7 @@ public class UserInterFaceTest {
         // Assert
         assertTrue(result.lines().anyMatch(
                 line -> line.equals(
-                        "Peter --- Disciplines: freestyle"
+                        "Peter | Disciplines: freestyle | Status: AKTIVE"
                 )
         ));
     }
@@ -133,13 +140,13 @@ public class UserInterFaceTest {
         // Assert
         assertTrue(result.lines().anyMatch(
                 line -> line.equals(
-                        "Anna --- Disciplines: butterfly, freestyle"
+                        "Anna | Disciplines: butterfly, freestyle | Status: AKTIVE"
                 )
         ));
 
         assertTrue(result.lines().anyMatch(
                 line -> line.equals(
-                        "Peter --- Disciplines: backstroke"
+                        "Peter | Disciplines: backstroke | Status: AKTIVE"
                 )
         ));
     }
@@ -181,18 +188,18 @@ public class UserInterFaceTest {
         // Assert
         assertTrue(result.lines().anyMatch(
                 line -> line.equals(
-                        "Anna --- Disciplines: butterfly"
+                        "Anna | Disciplines: butterfly | Status: AKTIVE"
                 )
         ));
 
         assertFalse(result.contains(
-                "Mikkel --- Disciplines:"
+                "Mikkel | Disciplines:"
         ));
     }
 
     @Test
     void firstTrainingTimeDisplaysNewBest() {
-        int swimmerId = new CEO().findNextId();
+        int swimmerId = 1;
 
         String birthDate = LocalDate.now().minusYears(15)
                 .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
@@ -223,7 +230,7 @@ public class UserInterFaceTest {
 
     @Test
     void betterTrainingTimeDisplaysNewBest() {
-        int swimmerId = new CEO().findNextId();
+        int swimmerId = 1;
 
         String birthDate = LocalDate.now().minusYears(15)
                 .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
@@ -262,7 +269,7 @@ public class UserInterFaceTest {
 
     @Test
     void slowerTrainingTimeDisplaysOldBest() {
-        int swimmerId = new CEO().findNextId();
+        int swimmerId = 1;
 
         String birthDate = LocalDate.now().minusYears(15)
                 .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
@@ -305,7 +312,7 @@ public class UserInterFaceTest {
 
     @Test
     void inactiveDisciplineDisplaysError() {
-        int swimmerId = new CEO().findNextId();
+        int swimmerId = 1;
 
         String birthDate = LocalDate.now().minusYears(15)
                 .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
@@ -342,7 +349,7 @@ public class UserInterFaceTest {
 
     @Test
     void unknownSwimmerIdDisplaysError() {
-        int unknownId = new CEO().findNextId();
+        int unknownId = 99;
 
         String input = String.join("\n",
                 "3",
@@ -366,7 +373,7 @@ public class UserInterFaceTest {
 
     @Test
     void invalidTimeAllowsRetry() {
-        int swimmerId = new CEO().findNextId();
+        int swimmerId = 1;
 
         String birthDate = LocalDate.now().minusYears(15)
                 .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
@@ -404,18 +411,24 @@ public class UserInterFaceTest {
     private String runProgram(String input) {
         InputStream originalIn = System.in;
         PrintStream originalOut = System.out;
-
         ByteArrayOutputStream output = new ByteArrayOutputStream();
 
         try {
             System.setIn(new ByteArrayInputStream(input.getBytes()));
             System.setOut(new PrintStream(output));
 
-            UserInterFace ui = new UserInterFace();
+            FileHandler fileHandler = new FileHandler(
+                    tempDir.resolve("members.csv").toFile(),
+                    tempDir.resolve("contingents.csv").toFile()
+            );
+
+            CEO ceo = new CEO(fileHandler);
+            Cashier cashier = new Cashier(fileHandler);
+
+            UserInterFace ui = new UserInterFace(ceo, cashier);
             ui.startProgram();
 
             return output.toString();
-
         } finally {
             System.setIn(originalIn);
             System.setOut(originalOut);
