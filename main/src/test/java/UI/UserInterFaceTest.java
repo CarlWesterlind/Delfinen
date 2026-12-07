@@ -1,7 +1,11 @@
 package UI;
 
+import datasource.FileHandler;
+import domainmodel.Cashier;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.Test;
-
+import domainmodel.CEO;
+import java.nio.file.Path;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -12,6 +16,9 @@ import java.time.format.DateTimeFormatter;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class UserInterFaceTest {
+
+    @TempDir
+    Path tempDir;
 
     @Test
     void juniorSwimmerIsDisplayedWithDisciplines() {
@@ -40,7 +47,7 @@ public class UserInterFaceTest {
         // Assert
         assertTrue(result.contains("Junior Team:"));
         assertTrue(result.contains(
-                "Anna --- Disciplines: butterfly, freestyle"
+                "Anna | Disciplines: butterfly, freestyle | Status: AKTIVE"
         ));
     }
 
@@ -90,7 +97,7 @@ public class UserInterFaceTest {
         // Assert
         assertTrue(result.lines().anyMatch(
                 line -> line.equals(
-                        "Peter --- Disciplines: freestyle"
+                        "Peter | Disciplines: freestyle | Status: AKTIVE"
                 )
         ));
     }
@@ -133,13 +140,13 @@ public class UserInterFaceTest {
         // Assert
         assertTrue(result.lines().anyMatch(
                 line -> line.equals(
-                        "Anna --- Disciplines: butterfly, freestyle"
+                        "Anna | Disciplines: butterfly, freestyle | Status: AKTIVE"
                 )
         ));
 
         assertTrue(result.lines().anyMatch(
                 line -> line.equals(
-                        "Peter --- Disciplines: backstroke"
+                        "Peter | Disciplines: backstroke | Status: AKTIVE"
                 )
         ));
     }
@@ -181,33 +188,251 @@ public class UserInterFaceTest {
         // Assert
         assertTrue(result.lines().anyMatch(
                 line -> line.equals(
-                        "Anna --- Disciplines: butterfly"
+                        "Anna | Disciplines: butterfly | Status: AKTIVE"
                 )
         ));
 
         assertFalse(result.contains(
-                "Mikkel --- Disciplines:"
+                "Mikkel | Disciplines:"
         ));
+    }
+
+    @Test
+    void firstTrainingTimeDisplaysNewBest() {
+        int swimmerId = 1;
+
+        String birthDate = LocalDate.now().minusYears(15)
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        String input = String.join("\n",
+                "1",
+                "3",
+                "Anna",
+                birthDate,
+                "2",
+                "0",
+                "0",
+                "3",
+                "4",
+                String.valueOf(swimmerId),
+                "2",
+                "1:05.32",
+                "25-11-2026",
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains(
+                "New best time for Anna: 1:05.32"));
+    }
+
+    @Test
+    void betterTrainingTimeDisplaysNewBest() {
+        int swimmerId = 1;
+
+        String birthDate = LocalDate.now().minusYears(15)
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        String input = String.join("\n",
+                "1",
+                "3",
+                "Anna",
+                birthDate,
+                "2",
+                "0",
+                "0",
+                "3",
+                "4",
+                String.valueOf(swimmerId),
+                "2",
+                "1:05.32",
+                "20-11-2026",
+                "4",
+                String.valueOf(swimmerId),
+                "2",
+                "1:02.50",
+                "25-11-2026",
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains(
+                "New best time for Anna: 1:05.32"));
+
+        assertTrue(result.contains(
+                "New best time for Anna: 1:02.50"));
+    }
+
+    @Test
+    void slowerTrainingTimeDisplaysOldBest() {
+        int swimmerId = 1;
+
+        String birthDate = LocalDate.now().minusYears(15)
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        String input = String.join("\n",
+                "1",
+                "3",
+                "Anna",
+                birthDate,
+                "2",
+                "0",
+                "0",
+                "3",
+                "4",
+                String.valueOf(swimmerId),
+                "2",
+                "1:05.32",
+                "20-11-2026",
+                "4",
+                String.valueOf(swimmerId),
+                "2",
+                "1:08.10",
+                "25-11-2026",
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains(
+                "New best time for Anna: 1:05.32"));
+
+        assertTrue(result.contains(
+                "Not better than the current best time 1:05.32 " +
+                        "(2026-11-20). The old time is kept."));
+
+        assertFalse(result.contains(
+                "New best time for Anna: 1:08.10"));
+    }
+
+    @Test
+    void inactiveDisciplineDisplaysError() {
+        int swimmerId = 1;
+
+        String birthDate = LocalDate.now().minusYears(15)
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        String input = String.join("\n",
+                "1",
+                "3",
+                "Anna",
+                birthDate,
+                "2",
+                "0",
+                "0",
+                "3",
+                "4",
+                String.valueOf(swimmerId),
+                "1",
+                "1:05.32",
+                "25-11-2026",
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains(
+                "Anna is not active in BUTTERFLY"));
+
+        assertFalse(result.contains(
+                "New best time for Anna:"));
+    }
+
+    // Supplerende test til US10, som sikrer, at et ukendt
+    // medlems-ID håndteres korrekt i brugergrænsefladen.
+
+    @Test
+    void unknownSwimmerIdDisplaysError() {
+        int unknownId = 99;
+
+        String input = String.join("\n",
+                "3",
+                "4",
+                String.valueOf(unknownId),
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains(
+                "No competitive swimmer with ID " + unknownId));
+
+        assertFalse(result.contains(
+                "New best time for"));
+    }
+
+    // Supplerende test til US10, som sikrer, at træneren
+// kan indtaste en ny tid efter en ugyldig indtastning.
+
+    @Test
+    void invalidTimeAllowsRetry() {
+        int swimmerId = 1;
+
+        String birthDate = LocalDate.now().minusYears(15)
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        String input = String.join("\n",
+                "1",
+                "3",
+                "Anna",
+                birthDate,
+                "2",
+                "0",
+                "0",
+                "3",
+                "4",
+                String.valueOf(swimmerId),
+                "2",
+                "1:60.32",
+                "1:05.32",
+                "25-11-2026",
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains("Invalid Time"));
+
+        assertTrue(result.contains(
+                "New best time for Anna: 1:05.32"));
+
+        assertFalse(result.contains(
+                "New best time for Anna: 1:60.32"));
     }
 
     private String runProgram(String input) {
         InputStream originalIn = System.in;
         PrintStream originalOut = System.out;
-
         ByteArrayOutputStream output = new ByteArrayOutputStream();
 
         try {
             System.setIn(new ByteArrayInputStream(input.getBytes()));
             System.setOut(new PrintStream(output));
 
-            UserInterFace ui = new UserInterFace();
+            FileHandler fileHandler = new FileHandler(
+                    tempDir.resolve("members.csv").toFile(),
+                    tempDir.resolve("contingents.csv").toFile()
+            );
+
+            CEO ceo = new CEO(fileHandler);
+            Cashier cashier = new Cashier(fileHandler);
+
+            UserInterFace ui = new UserInterFace(ceo, cashier);
             ui.startProgram();
 
             return output.toString();
-
         } finally {
             System.setIn(originalIn);
             System.setOut(originalOut);
         }
     }
+
 }

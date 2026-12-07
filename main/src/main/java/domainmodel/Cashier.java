@@ -7,7 +7,15 @@ import java.util.ArrayList;
 public class Cashier {
 
     private ArrayList<Contingent> contingents = new ArrayList<>();
-    private FileHandler fileHandler = new FileHandler();
+    private FileHandler fileHandler;
+
+    public Cashier(){
+        this(new FileHandler());
+    }
+
+    public Cashier(FileHandler fileHandler){
+        this.fileHandler = fileHandler;
+    }
 
     public void addContingent(Member member) {
 

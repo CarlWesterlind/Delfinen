@@ -10,11 +10,16 @@ import java.util.ArrayList;
 
 public class CEO {
 
-    private FileHandler fileHandler = new FileHandler();
+    private FileHandler fileHandler;
     public ArrayList<Member> members = new ArrayList<>();
     private int nextId;
 
     public CEO() {
+        this(new FileHandler());
+    }
+
+    public CEO(FileHandler fileHandler) {
+        this.fileHandler = fileHandler;
         members = fileHandler.LoadMember();
         nextId = findNextId();
     }
