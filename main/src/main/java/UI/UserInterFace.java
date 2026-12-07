@@ -17,7 +17,7 @@ public class UserInterFace {
     private Trainer trainer = new Trainer();
     private Cashier cashier;
 
-    public UserInterFace(){
+    public UserInterFace() {
         this(new CEO(), new Cashier());
     }
 
@@ -74,7 +74,6 @@ public class UserInterFace {
                 case 4 -> makeCompetitiveSwimmer();
                 case 5 -> removeCompetitiveSwimmer();
                 case 6 -> changeStatus();
-                case 7 -> registerTrainingTime();
                 case 0 -> isRunning = false;
                 default -> System.out.println("Unknown choice " + choice);
             }
@@ -86,11 +85,11 @@ public class UserInterFace {
 
         String name = scanner.nextLine().trim();
         LocalDate birthDate = readDate("Birthdate (dd-MM-yyyy): ");
-        try{
+        try {
             Member member = ceo.addMember(name, birthDate);
             cashier.initializeContingents(ceo.getMembers());
             System.out.println(member.getName() + " has been added as a member.");
-        } catch (IllegalArgumentException e){
+        } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
         }
 
@@ -105,7 +104,9 @@ public class UserInterFace {
         System.out.println("Members:");
 
         for (Member member : ceo.getMembers()) {
-            System.out.println(member);
+            System.out.println("ID: " + member.getId() + " | Name: " + member.getName()
+                    + " | Age: " + member.getAge(LocalDate.now()) + " | " + member.getAgeCategory(LocalDate.now())
+                    + " | Activity: " + member.getActivityForm());
         }
     }
 

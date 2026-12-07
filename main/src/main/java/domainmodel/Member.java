@@ -15,7 +15,7 @@ public class Member {
 
 
     public Member(int id, String name, LocalDate birthdate, MemberStatus memberstatus) {
-        if(name == null || name.isBlank()){
+        if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("A member must have a name ");
         }
         Id = id;
@@ -24,6 +24,10 @@ public class Member {
         memberStatus = memberstatus;
 
 
+    }
+
+    public int getAge(LocalDate today) {
+        return Period.between(birthDate, today).getYears();
     }
 
     public int getId() {
@@ -47,7 +51,7 @@ public class Member {
     }
 
     public AgeCategory getAgeCategory(LocalDate today) {
-        int age = Period.between(birthDate, today).getYears();
+        int age = getAge(today);
 
         if (age < 18) {
             return AgeCategory.JUNIOR;
@@ -65,6 +69,14 @@ public class Member {
     @Override
     public String toString() {
         return "ID: " + Id + " | Name: " + Name + " | Born: " + birthDate + " | Status: " + memberStatus;
+    }
+
+    public String getActivityForm(){
+        if (memberStatus == MemberStatus.PASSIVE){
+            return "Passivie";
+        }else {
+            return "recreational";
+        }
     }
 
 }
