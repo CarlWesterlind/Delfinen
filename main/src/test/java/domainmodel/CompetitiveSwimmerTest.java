@@ -211,5 +211,214 @@ class CompetitiveSwimmerTest {
         assertEquals(oldDate, butterflyResult.getDate());
     }
 
+    @Test
+    void registerCompetitionResult() {
+        ArrayList<Discipline> disciplines = new ArrayList<>();
+        disciplines.add(Discipline.FREESTYLE);
+
+        CompetitiveSwimmer swimmer = new CompetitiveSwimmer(
+                1, "Anna", LocalDate.of(2011, 5, 12),
+                MemberStatus.AKTIVE, disciplines
+        );
+
+        LocalDate date = LocalDate.of(2026, 11, 25);
+
+        swimmer.addCompetitionResult(
+                "Copenhagen Open", date,
+                Discipline.FREESTYLE, 2, 6532
+        );
+
+        ArrayList<CompetitionResult> results =
+                swimmer.getCompetitionResults();
+
+        assertEquals(1, results.size());
+
+        CompetitionResult result = results.get(0);
+
+        assertEquals("Copenhagen Open", result.getMeetName());
+        assertEquals(date, result.getDate());
+        assertEquals(Discipline.FREESTYLE, result.getDiscipline());
+        assertEquals(2, result.getPlacement());
+        assertEquals(6532, result.getTime());
+    }
+
+    @Test
+    void inactiveDisciplineRejectsCompetitionResult() {
+        ArrayList<Discipline> disciplines = new ArrayList<>();
+        disciplines.add(Discipline.FREESTYLE);
+
+        CompetitiveSwimmer swimmer = new CompetitiveSwimmer(
+                1, "Anna", LocalDate.of(2011, 5, 12),
+                MemberStatus.AKTIVE, disciplines
+        );
+
+        LocalDate date = LocalDate.of(2026, 11, 25);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                swimmer.addCompetitionResult(
+                        "Copenhagen Open", date,
+                        Discipline.BUTTERFLY, 2, 6532
+                )
+        );
+
+        assertTrue(swimmer.getCompetitionResults().isEmpty());
+    }
+
+    @Test
+    void invalidPlacementIsRejected() {
+        ArrayList<Discipline> disciplines = new ArrayList<>();
+        disciplines.add(Discipline.FREESTYLE);
+
+        CompetitiveSwimmer swimmer = new CompetitiveSwimmer(
+                1, "Anna", LocalDate.of(2011, 5, 12),
+                MemberStatus.AKTIVE, disciplines
+        );
+
+        LocalDate date = LocalDate.of(2026, 11, 25);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                swimmer.addCompetitionResult(
+                        "Copenhagen Open", date,
+                        Discipline.FREESTYLE, 0, 6532
+                )
+        );
+
+        assertThrows(IllegalArgumentException.class, () ->
+                swimmer.addCompetitionResult(
+                        "Copenhagen Open", date,
+                        Discipline.FREESTYLE, -1, 6532
+                )
+        );
+
+        assertTrue(swimmer.getCompetitionResults().isEmpty());
+    }
+
+    @Test
+    void invalidCompetitionTimeIsRejected() {
+        ArrayList<Discipline> disciplines = new ArrayList<>();
+        disciplines.add(Discipline.FREESTYLE);
+
+        CompetitiveSwimmer swimmer = new CompetitiveSwimmer(
+                1, "Anna", LocalDate.of(2011, 5, 12),
+                MemberStatus.AKTIVE, disciplines
+        );
+
+        LocalDate date = LocalDate.of(2026, 11, 25);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                swimmer.addCompetitionResult(
+                        "Copenhagen Open", date,
+                        Discipline.FREESTYLE, 2, 0
+                )
+        );
+
+        assertThrows(IllegalArgumentException.class, () ->
+                swimmer.addCompetitionResult(
+                        "Copenhagen Open", date,
+                        Discipline.FREESTYLE, 2, -1
+                )
+        );
+
+        assertTrue(swimmer.getCompetitionResults().isEmpty());
+    }
+
+    // Supplerende test, der sikrer, at et stævneresultat
+    // ikke kan registreres med et tomt eller blankt stævnenavn.
+
+    @Test
+    void blankMeetNameIsRejected() {
+        ArrayList<Discipline> disciplines = new ArrayList<>();
+        disciplines.add(Discipline.FREESTYLE);
+
+        CompetitiveSwimmer swimmer = new CompetitiveSwimmer(
+                1, "Anna", LocalDate.of(2011, 5, 12),
+                MemberStatus.AKTIVE, disciplines
+        );
+
+        LocalDate date = LocalDate.of(2026, 11, 25);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                swimmer.addCompetitionResult(
+                        "", date, Discipline.FREESTYLE, 2, 6532
+                )
+        );
+
+        assertThrows(IllegalArgumentException.class, () ->
+                swimmer.addCompetitionResult(
+                        "   ", date, Discipline.FREESTYLE, 2, 6532
+                )
+        );
+
+        assertTrue(swimmer.getCompetitionResults().isEmpty());
+    }
+
+    // Supplerende test, der sikrer, at et stævneresultat
+    // ikke kan registreres med et manglende stævnenavn (null).
+
+    @Test
+    void nullMeetNameIsRejected() {
+        ArrayList<Discipline> disciplines = new ArrayList<>();
+        disciplines.add(Discipline.FREESTYLE);
+
+        CompetitiveSwimmer swimmer = new CompetitiveSwimmer(
+                1, "Anna", LocalDate.of(2011, 5, 12),
+                MemberStatus.AKTIVE, disciplines
+        );
+
+        LocalDate date = LocalDate.of(2026, 11, 25);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                swimmer.addCompetitionResult(
+                        null, date, Discipline.FREESTYLE, 2, 6532
+                )
+        );
+
+        assertTrue(swimmer.getCompetitionResults().isEmpty());
+    }
+
+    // Supplerende test, der sikrer, at flere stævneresultater
+    // kan registreres i samme disciplin, uden at tidligere
+    // resultater bliver overskrevet.
+
+    @Test
+    void multipleCompetitionResultsAreStored() {
+        ArrayList<Discipline> disciplines = new ArrayList<>();
+        disciplines.add(Discipline.FREESTYLE);
+
+        CompetitiveSwimmer swimmer = new CompetitiveSwimmer(
+                1, "Anna", LocalDate.of(2011, 5, 12),
+                MemberStatus.AKTIVE, disciplines
+        );
+
+        LocalDate firstDate = LocalDate.of(2026, 11, 20);
+        LocalDate secondDate = LocalDate.of(2026, 11, 25);
+
+        swimmer.addCompetitionResult(
+                "Copenhagen Open", firstDate,
+                Discipline.FREESTYLE, 2, 6532
+        );
+
+        swimmer.addCompetitionResult(
+                "Danish Championship", secondDate,
+                Discipline.FREESTYLE, 3, 6810
+        );
+
+        ArrayList<CompetitionResult> results =
+                swimmer.getCompetitionResults();
+
+        assertEquals(2, results.size());
+
+        assertEquals("Copenhagen Open", results.get(0).getMeetName());
+        assertEquals(firstDate, results.get(0).getDate());
+        assertEquals(6532, results.get(0).getTime());
+        assertEquals(2, results.get(0).getPlacement());
+
+        assertEquals("Danish Championship", results.get(1).getMeetName());
+        assertEquals(secondDate, results.get(1).getDate());
+        assertEquals(6810, results.get(1).getTime());
+        assertEquals(3, results.get(1).getPlacement());
+    }
+
+
 
 }
