@@ -408,6 +408,305 @@ public class UserInterFaceTest {
                 "New best time for Anna: 1:60.32"));
     }
 
+    @Test
+    void competitionResultIsRegistered() {
+        int swimmerId = 1;
+
+        String birthDate = LocalDate.now().minusYears(15)
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        String input = String.join("\n",
+                "1",
+                "3",
+                "Anna",
+                birthDate,
+                "2",
+                "0",
+                "0",
+                "3",
+                "5",
+                String.valueOf(swimmerId),
+                "2",
+                "Copenhagen Open",
+                "25-11-2026",
+                "2",
+                "1:05.32",
+                "6",
+                String.valueOf(swimmerId),
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains(
+                "Result registered for Anna: Copenhagen Open" +
+                        " | FREESTYLE | Place 2 | 1:05.32"));
+
+        assertTrue(result.contains(
+                "Copenhagen Open | 25-11-2026" +
+                        " | FREESTYLE | Place 2 | 1:05.32"));
+    }
+
+    @Test
+    void inactiveCompetitionDisciplineDisplaysError() {
+        int swimmerId = 1;
+
+        String birthDate = LocalDate.now().minusYears(15)
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        String input = String.join("\n",
+                "1",
+                "3",
+                "Anna",
+                birthDate,
+                "2",
+                "0",
+                "0",
+                "3",
+                "5",
+                String.valueOf(swimmerId),
+                "1",
+                "6",
+                String.valueOf(swimmerId),
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains(
+                "Anna is not active in BUTTERFLY"));
+
+        assertFalse(result.contains(
+                "Result registered for Anna:"));
+
+        assertTrue(result.contains(
+                "No competition results registered"));
+    }
+
+    @Test
+    void invalidCompetitionTimeAllowsRetry() {
+        int swimmerId = 1;
+
+        String birthDate = LocalDate.now().minusYears(15)
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        String input = String.join("\n",
+                "1",
+                "3",
+                "Anna",
+                birthDate,
+                "2",
+                "0",
+                "0",
+                "3",
+                "5",
+                String.valueOf(swimmerId),
+                "2",
+                "Copenhagen Open",
+                "25-11-2026",
+                "2",
+                "1:60.32",
+                "1:05.32",
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains("Invalid Time"));
+
+        assertTrue(result.contains(
+                "Result registered for Anna: Copenhagen Open" +
+                        " | FREESTYLE | Place 2 | 1:05.32"));
+
+        assertFalse(result.contains(
+                "Result registered for Anna: Copenhagen Open" +
+                        " | FREESTYLE | Place 2 | 1:60.32"));
+    }
+
+    @Test
+    void invalidDateAllowsRetry() {
+        int swimmerId = 1;
+
+        String birthDate = LocalDate.now().minusYears(15)
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        String input = String.join("\n",
+                "1",
+                "3",
+                "Anna",
+                birthDate,
+                "2",
+                "0",
+                "0",
+                "3",
+                "5",
+                String.valueOf(swimmerId),
+                "2",
+                "Copenhagen Open",
+                "25-13-2026",
+                "25-11-2026",
+                "2",
+                "1:05.32",
+                "6",
+                String.valueOf(swimmerId),
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains(
+                "\"25-13-2026\" is not a date! : dd-MM-yyyy"));
+
+        assertTrue(result.contains(
+                "Result registered for Anna: Copenhagen Open" +
+                        " | FREESTYLE | Place 2 | 1:05.32"));
+
+        assertTrue(result.contains(
+                "Copenhagen Open | 25-11-2026" +
+                        " | FREESTYLE | Place 2 | 1:05.32"));
+    }
+
+    @Test
+    void invalidPlacementAllowsRetry() {
+        int swimmerId = 1;
+
+        String birthDate = LocalDate.now().minusYears(15)
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        String input = String.join("\n",
+                "1",
+                "3",
+                "Anna",
+                birthDate,
+                "2",
+                "0",
+                "0",
+                "3",
+                "5",
+                String.valueOf(swimmerId),
+                "2",
+                "Copenhagen Open",
+                "25-11-2026",
+                "0",
+                "-1",
+                "2",
+                "1:05.32",
+                "6",
+                String.valueOf(swimmerId),
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains(
+                "The placement must be at least 1 or higher"));
+
+        assertTrue(result.contains(
+                "Result registered for Anna: Copenhagen Open" +
+                        " | FREESTYLE | Place 2 | 1:05.32"));
+
+        assertTrue(result.contains(
+                "Copenhagen Open | 25-11-2026" +
+                        " | FREESTYLE | Place 2 | 1:05.32"));
+    }
+
+    @Test
+    void nonNumericPlacementAllowsRetry() {
+        int swimmerId = 1;
+
+        String birthDate = LocalDate.now().minusYears(15)
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        String input = String.join("\n",
+                "1",
+                "3",
+                "Anna",
+                birthDate,
+                "2",
+                "0",
+                "0",
+                "3",
+                "5",
+                String.valueOf(swimmerId),
+                "2",
+                "Copenhagen Open",
+                "25-11-2026",
+                "abc",
+                "2",
+                "1:05.32",
+                "6",
+                String.valueOf(swimmerId),
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains(
+                "\"abc\" is not a number."));
+
+        assertTrue(result.contains(
+                "Result registered for Anna: Copenhagen Open" +
+                        " | FREESTYLE | Place 2 | 1:05.32"));
+
+        assertTrue(result.contains(
+                "Copenhagen Open | 25-11-2026" +
+                        " | FREESTYLE | Place 2 | 1:05.32"));
+    }
+
+    // Supplerende test til US11, som sikrer, at træneren
+// kan indtaste et gyldigt stævnenavn efter en tom indtastning.
+
+    @Test
+    void blankMeetNameAllowsRetry() {
+        int swimmerId = 1;
+
+        String birthDate = LocalDate.now().minusYears(15)
+                .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        String input = String.join("\n",
+                "1",
+                "3",
+                "Anna",
+                birthDate,
+                "2",
+                "0",
+                "0",
+                "3",
+                "5",
+                String.valueOf(swimmerId),
+                "2",
+                "",
+                "   ",
+                "Copenhagen Open",
+                "25-11-2026",
+                "2",
+                "1:05.32",
+                "6",
+                String.valueOf(swimmerId),
+                "0",
+                "0"
+        ) + "\n";
+
+        String result = runProgram(input);
+
+        assertTrue(result.contains(
+                "The meet must have a name"));
+
+        assertTrue(result.contains(
+                "Result registered for Anna: Copenhagen Open" +
+                        " | FREESTYLE | Place 2 | 1:05.32"));
+
+        assertTrue(result.contains(
+                "Copenhagen Open | 25-11-2026" +
+                        " | FREESTYLE | Place 2 | 1:05.32"));
+    }
+
     private String runProgram(String input) {
         InputStream originalIn = System.in;
         PrintStream originalOut = System.out;

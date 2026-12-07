@@ -74,6 +74,7 @@ public class UserInterFace {
                 case 4 -> makeCompetitiveSwimmer();
                 case 5 -> removeCompetitiveSwimmer();
                 case 6 -> changeStatus();
+                case 7 -> registerTrainingTime();
                 case 0 -> isRunning = false;
                 default -> System.out.println("Unknown choice " + choice);
             }
@@ -81,10 +82,9 @@ public class UserInterFace {
     }
 
     private void addMemeber() {
-        System.out.print("Name: ");
-
-        String name = scanner.nextLine().trim();
+        String name = readName();
         LocalDate birthDate = readDate("Birthdate (dd-MM-yyyy): ");
+
         try {
             Member member = ceo.addMember(name, birthDate);
             cashier.initializeContingents(ceo.getMembers());
@@ -308,6 +308,20 @@ public class UserInterFace {
         }
     }
 
+    private String readName() {
+        while (true) {
+            System.out.print("Name: ");
+
+            String name = scanner.nextLine().trim();
+
+            if (Member.isValidName(name)) {
+                return name;
+            }
+
+            System.out.println("Invalid name. Please enter a valid name.");
+        }
+    }
+
     private LocalDate readDate(String promt) {
 
         DateTimeFormatter f =
@@ -331,9 +345,7 @@ public class UserInterFace {
 
     private void addCompetitiveSwimmer() {
 
-        System.out.print("Name: ");
-
-        String name = scanner.nextLine().trim();
+        String name = readName();
 
         LocalDate birthDate =
                 readDate("Birthdate (dd-MM-yyyy): ");

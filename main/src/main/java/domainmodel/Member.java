@@ -26,6 +26,11 @@ public class Member {
 
     }
 
+    public static boolean isValidName(String name) {
+        return name != null &&
+                name.trim().matches("\\p{L}+(?:[ '-]\\p{L}+)*");
+    }
+
     public int getAge(LocalDate today) {
         return Period.between(birthDate, today).getYears();
     }
@@ -51,7 +56,7 @@ public class Member {
     }
 
     public AgeCategory getAgeCategory(LocalDate today) {
-        int age = getAge(today);
+        int age = Period.between(birthDate, today).getYears();
 
         if (age < 18) {
             return AgeCategory.JUNIOR;
