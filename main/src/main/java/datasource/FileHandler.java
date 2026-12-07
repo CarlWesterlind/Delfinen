@@ -18,11 +18,20 @@ import domainmodel.Contingent;
 
 public class FileHandler {
     private static final String HEADER = "id;name;birthdate;memberstatus;disciplines;trainingresults;competitionresults";
-    private final File file = new File("members.csv");
+    private final File file;
     private static final String CONTINGENT_HEADER =
             "memberId;amount;paymentDate;name";
 
-    private final File contingentFile = new File("contingents.csv");
+    private final File contingentFile;
+
+    public FileHandler() {
+        this(new File("members.csv"), new File("contingents.csv"));
+    }
+
+    public FileHandler(File file, File contingentFile) {
+        this.file = file;
+        this.contingentFile = contingentFile;
+    }
 
 
     public void Savememebers(ArrayList<Member> members) {

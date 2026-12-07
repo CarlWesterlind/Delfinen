@@ -2,7 +2,10 @@ package domainmodel;
 
 import domainmodel.Enum.MemberStatus;
 import org.junit.jupiter.api.Test;
+import datasource.FileHandler;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 
@@ -10,9 +13,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CashierTest {
 
+    @TempDir
+    Path tempDir;
+
     @Test
     void unpaidMembersAreReturned() {
-        Cashier cashier = new Cashier();
+        Cashier cashier = createCashier();
 
         Member anna = new Member(1, "Anna",
                 LocalDate.now().minusYears(15), MemberStatus.AKTIVE);
@@ -32,7 +38,7 @@ class CashierTest {
 
     @Test
     void paidMemberAreExcluded() {
-        Cashier cashier = new Cashier();
+        Cashier cashier = createCashier();
 
         Member anna = new Member(1, "Anna",
                 LocalDate.now().minusYears(15), MemberStatus.AKTIVE);
@@ -54,7 +60,7 @@ class CashierTest {
 
     @Test
     void unpaidContingentContainsCorrectInformation() {
-        Cashier cashier = new Cashier();
+        Cashier cashier = createCashier();
 
         Member anna = new Member(1, "Anna",
                 LocalDate.now().minusYears(15), MemberStatus.AKTIVE);
@@ -77,7 +83,7 @@ class CashierTest {
     // kontingentliste håndteres korrekt.
     @Test
     void emptyContingentListReturnsEmptyList() {
-        Cashier cashier = new Cashier();
+        Cashier cashier = createCashier();
 
         ArrayList<Contingent> result = cashier.getUnpaidContingents();
 
@@ -89,7 +95,7 @@ class CashierTest {
     // ikke får oprettet flere kontingenter ved gentagen initialisering.
     @Test
     void initializeContingentsDoesNotCreateDuplicates() {
-        Cashier cashier = new Cashier();
+        Cashier cashier = createCashier();
 
         Member anna = new Member(1, "Anna",
                 LocalDate.now().minusYears(15), MemberStatus.AKTIVE);
@@ -110,5 +116,14 @@ class CashierTest {
         assertSame(anna, result.get(0).getMember());
         assertSame(peter, result.get(1).getMember());
 
+    }
+
+    private Cashier createCashier() {
+        FileHandler fileHandler = new FileHandler(
+                tempDir.resolve("members.csv").toFile(),
+                tempDir.resolve("contingents.csv").toFile()
+        );
+
+        return new Cashier(fileHandler);
     }
 }

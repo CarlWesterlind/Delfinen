@@ -13,9 +13,18 @@ import java.util.Scanner;
 public class UserInterFace {
 
     Scanner scanner = new Scanner(System.in);
-    private CEO ceo = new CEO();
+    private CEO ceo;
     private Trainer trainer = new Trainer();
-    private Cashier cashier = new Cashier();
+    private Cashier cashier;
+
+    public UserInterFace(){
+        this(new CEO(), new Cashier());
+    }
+
+    public UserInterFace(CEO ceo, Cashier cashier) {
+        this.ceo = ceo;
+        this.cashier = cashier;
+    }
 
     public void startProgram() {
         boolean isRunning = true;
