@@ -19,13 +19,14 @@ public class CompetitiveSwimmer extends Member {
         this.disciplines = new ArrayList<>(disciplines);
 
     }
-     public ArrayList<TrainingResult>getAllBestTrainingResult(){
-        return new ArrayList<>(bestTrainingResults);
-     }
 
-    public TrainingResult getBestTrainingResults(Discipline discipline){
-        for(TrainingResult result : bestTrainingResults){
-            if(result.getDiscipline() == discipline){
+    public ArrayList<TrainingResult> getAllBestTrainingResult() {
+        return new ArrayList<>(bestTrainingResults);
+    }
+
+    public TrainingResult getBestTrainingResults(Discipline discipline) {
+        for (TrainingResult result : bestTrainingResults) {
+            if (result.getDiscipline() == discipline) {
                 return result;
             }
         }
@@ -43,40 +44,40 @@ public class CompetitiveSwimmer extends Member {
         }
 
         TrainingResult currentBest = getBestTrainingResults(discipline);
-        if(currentBest != null && currentBest.getTime()<= time){
+        if (currentBest != null && currentBest.getTime() <= time) {
             return false;
         }
 
-        if(currentBest != null) {
+        if (currentBest != null) {
             bestTrainingResults.remove(currentBest);
         }
 
-        bestTrainingResults.add(new TrainingResult(discipline,time,date));
+        bestTrainingResults.add(new TrainingResult(discipline, time, date));
         return true;
 
     }
 
-    public boolean isActiveIn(Discipline discipline){
+    public boolean isActiveIn(Discipline discipline) {
         return disciplines.contains(discipline);
     }
 
-    public void addCompetitionResult(String meetName, LocalDate date, Discipline discipline, int placement, int time){
-        if(!isActiveIn(discipline)){
+    public void addCompetitionResult(String meetName, LocalDate date, Discipline discipline, int placement, int time) {
+        if (!isActiveIn(discipline)) {
             throw new IllegalArgumentException(getName() + " is not active in " + discipline);
         }
-        if(meetName == null || meetName.isBlank()){
+        if (meetName == null || meetName.isBlank()) {
             throw new IllegalArgumentException("The meet must have a name");
         }
-        if(placement < 1){
+        if (placement < 1) {
             throw new IllegalArgumentException("Place must be at least 1 or higher");
         }
-        if(time<=0){
+        if (time <= 0) {
             throw new IllegalArgumentException("Time must be greater than 0");
         }
         competitionResults.add(new CompetitionResult(meetName, date, discipline, placement, time));
     }
 
-    public ArrayList<CompetitionResult> getCompetitionResults(){
+    public ArrayList<CompetitionResult> getCompetitionResults() {
         return new ArrayList<>(competitionResults);
     }
 

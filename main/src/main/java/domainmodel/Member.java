@@ -12,37 +12,50 @@ public class Member {
     private int Id;
     private String Name;
     private LocalDate birthDate;
-    private MemberStatus memberStatus ;
+    private MemberStatus memberStatus;
 
 
-
-    public Member(int id, String name, LocalDate birthdate, MemberStatus memberstatus ){
-        Id=id;
-        Name=name;
-        birthDate=birthdate;
-        memberStatus=memberstatus;
+    public Member(int id, String name, LocalDate birthdate, MemberStatus memberstatus) {
+        Id = id;
+        Name = name;
+        birthDate = birthdate;
+        memberStatus = memberstatus;
 
 
     }
 
-    public int getId(){return Id;}
-    public  String getName(){return Name;}
-    public void setStatus(MemberStatus status){
+    public int getId() {
+        return Id;
+    }
+
+    public String getName() {
+        return Name;
+    }
+
+    public void setStatus(MemberStatus status) {
         this.memberStatus = status;
     }
-    public LocalDate getBirthDate() { return birthDate; }
-    public MemberStatus getMemberStatus() { return memberStatus; }
+
+    public LocalDate getBirthDate() {
+        return birthDate;
+    }
+
+    public MemberStatus getMemberStatus() {
+        return memberStatus;
+    }
+
     public AgeCategory getAgeCategory(LocalDate today) {
         int age = Period.between(birthDate, today).getYears();
 
-        if (age < 18){
+        if (age < 18) {
             return AgeCategory.JUNIOR;
         } else if (age < 60) {
             return AgeCategory.SENIOR;
-        } else{
+        } else {
             return AgeCategory.SENIOR_60_PLUS;
         }
     }
+
     public boolean isJunior(LocalDate today) {
         return getAgeCategory(today) == AgeCategory.JUNIOR;
     }
