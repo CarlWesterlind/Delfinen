@@ -17,7 +17,7 @@ public class UserInterFace {
     private Trainer trainer = new Trainer();
     private Cashier cashier;
 
-    public UserInterFace(){
+    public UserInterFace() {
         this(new CEO(), new Cashier());
     }
 
@@ -92,6 +92,7 @@ public class UserInterFace {
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
         }
+
     }
 
     private void getMemebers() {
@@ -103,7 +104,9 @@ public class UserInterFace {
         System.out.println("Members:");
 
         for (Member member : ceo.getMembers()) {
-            System.out.println(member);
+            System.out.println("ID: " + member.getId() + " | Name: " + member.getName()
+                    + " | Age: " + member.getAge(LocalDate.now()) + " | " + member.getAgeCategory(LocalDate.now())
+                    + " | Activity: " + member.getActivityForm());
         }
     }
 
@@ -591,6 +594,7 @@ public class UserInterFace {
             return swimmer;
 
         } catch (NumberFormatException e) {
+            System.out.println(e.getMessage());
 
         }
 

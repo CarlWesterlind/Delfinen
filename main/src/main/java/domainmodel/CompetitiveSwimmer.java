@@ -20,6 +20,15 @@ public class CompetitiveSwimmer extends Member {
 
     }
 
+    @Override
+    public String getActivityForm() {
+        String activityForm = super.getActivityForm();
+        if (activityForm.equals("passive")) {
+            return activityForm;
+        }
+        return "competitive swimmer";
+    }
+
     public ArrayList<TrainingResult> getAllBestTrainingResult() {
         return new ArrayList<>(bestTrainingResults);
     }
