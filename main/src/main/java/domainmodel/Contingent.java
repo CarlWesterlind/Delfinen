@@ -13,7 +13,7 @@ public class Contingent {
     private LocalDate dueDate;
     private LocalDate paymentDate;
 
-    public Contingent(Member member) {
+    public Contingent(Member member, LocalDate today) {
 
         if (member == null) {
             throw new IllegalArgumentException(
@@ -40,27 +40,31 @@ public class Contingent {
         }
 
         this.member = member;
-        this.amount = calculateFee();
+        this.amount = calculateFee(today);
+    }
+
+    public Contingent(Member member) {
+        this(member, LocalDate.now());
     }
 
     public Contingent(Member member, double amount, LocalDate paymentDate) {
-        this(member);
+        this(member, LocalDate.now());
         this.amount = amount;
         this.paymentDate = paymentDate;
     }
 
-    private double calculateFee() {
+    public double calculateFee(LocalDate today) {
 
         int age = Period.between(
                 member.getBirthDate(),
-                LocalDate.now()
+                today
         ).getYears();
 
         AgeCategory ageCategory;
 
         if (age < 18) {
             ageCategory = AgeCategory.JUNIOR;
-        } else if (age > 60) {
+        } else if (age >= 60) {
             ageCategory = AgeCategory.SENIOR_60_PLUS;
         } else {
             ageCategory = AgeCategory.SENIOR;

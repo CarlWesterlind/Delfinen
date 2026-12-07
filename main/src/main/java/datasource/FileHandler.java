@@ -20,7 +20,7 @@ public class FileHandler {
     private static final String HEADER = "id;name;birthdate;memberstatus;disciplines;trainingresults;competitionresults";
     private final File file = new File("members.csv");
     private static final String CONTINGENT_HEADER =
-            "memberId;amount;paymentDate";
+            "memberId;amount;paymentDate;name";
 
     private final File contingentFile = new File("contingents.csv");
 
@@ -135,7 +135,7 @@ public class FileHandler {
                 out.println(
                         fee.getMember().getId() + ";" +
                                 fee.getAmount() + ";" +
-                                paymentDate
+                                paymentDate + ";" + fee.getMember().getName()
                 );
             }
 
