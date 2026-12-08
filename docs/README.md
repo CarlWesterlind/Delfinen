@@ -10,6 +10,8 @@
 | Visar   | Visar122       |
 
 ## How to use 
+Requirements: Java 26 and Maven.
+
 Kør Main så for i menuen 
 
 1. CEO
@@ -27,27 +29,31 @@ Kør Main så for i menuen
 
 | Option | Hvad gør den |
 |---|---|
-| 1. Add new member | Opretter members, enter name og birthdate (`dd-MM-yyyy`). New members get status **PENDING**. |
-| 2. Members list | Viser alle members med ID, name, birthdate and status. |
-| 3. Add competitive swimmer | Opretter en new member som competitive swimmer (status **AKTIVE**). Pick disciplines, then `0` when done. |
-| 4. Make existing member a competitive swimmer | Enter member ID og vælg disciplin for at lave ham til competitive swimmer. |
-| 5. Remove a competitive swimmer | Skriv ID og vælg ny status – så personen bliver et normal member. |
-| 6. Change status | Du kan sætte member til Active, Passive or Pending. |
+| 1. Add new member | Name and birthdate (`dd-MM-yyyy`). A new member gets status PENDING. A member must have a name. |
+| 2. Members list | Number, name, age, junior/senior and activity form (passive, recreational or competitive swimmer). |
+| 3. Add competitive swimmer | Creates a competitive swimmer with one or more disciplines (status AKTIVE). |
+| 4. Make existing member a competitive swimmer | Member number + disciplines. |
+| 5. Remove a competitive swimmer | Member number + new status. The member is kept as a normal member. |
+| 6. Change status | Active, Passive or Pending. |
 
 ### 2. Cashier (kasserer)
 
 | Option | Hvad gør den |
 |---|---|
-| 3. Missing payment | Lister members som ikke har betalt. |
+| 1. List of members | Annual fee for every member. |
+| 2. Has paid | Members who have paid, with payment date. |
+| 3. Missing payment | Members in arrears: number, name and amount owed. |
+| 4. Register payment | Registers that a member has paid. |
+| 5. Expected annual income | Sum of all members' annual fees (paid and unpaid). |
 
-Option 1 og 2 er ikke tilføjet endnu.
 
 ### 3. Trainer (træner)
 
 | Option | Hvad gør den |
 |---|---|
-| 1. Competitive junior | Viser junior hold og deres disciplin. |
-| 2. Competitive senior | Viser senior team og deres disciplin. |
-| 4. Register training time | Gemmer training time. Kun en **new best time** per disciplin er gemt. |
-| 5. Register competition time | Gemmer meet name, date, placement og time. Swimmer skal være active i hans disciplin. |
-| 6. Show swimmer results | Viser bedste training times og competition results for swimmer. |
+| 1. Competitive junior | Junior team (under 18) with disciplines. |
+| 2. Competitive senior | Senior team (18 and over) with disciplines. |
+| 3. Top 5 under every category | Choose a discipline and see top 5 for juniors and seniors (name, time, date). |
+| 4. Register training time | Only a new best time per discipline is kept. The trainer is told if the time is not better. |
+| 5. Register competition time | Meet name, date, discipline, placement and time. |
+| 6. Show swimmer results | Best training time per discipline and all competition results. |
